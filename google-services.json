@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "76697076351",
+    "project_id": "gap-chat-4a4ea",
+    "storage_bucket": "gap-chat-4a4ea.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:76697076351:android:5d81c484d276c20875f54a",
+        "android_client_info": {
+          "package_name": "gap.amir.apps"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD45XYOPHV_kABupyciou5nIkw3esbxfJA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
