@@ -9,6 +9,34 @@ permissions:
   contents: read
 
 jobs:
+  deploy-worker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Extract app source from ZIP
+        run: unzip -o gap-chat.zip -x '.github/*'
+
+      - name: Set Gap server address
+        run: |
+          grep -F 'wss://mygap.parmis-afg.workers.dev/ws' www/config.js
+          grep -Fx 'name = "mygap"' wrangler.toml
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Deploy Cloudflare Worker
+        run: npx wrangler deploy
+        env:
+          CLOUDFLARE_ACCOUNT_ID: \${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: \${{ secrets.CLOUDFLARE_API_TOKEN }}
+
   build-apk:
     runs-on: ubuntu-latest
     steps:
@@ -38,6 +66,7 @@ jobs:
           test -s capacitor.config.json
           test -s www/index.html
           test -s www/Vazirmatn.woff2
+          grep -F 'wss://mygap.parmis-afg.workers.dev/ws' www/config.js
 
       - name: Generate Android project
         run: npx cap add android
