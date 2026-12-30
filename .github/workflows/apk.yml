@@ -81,6 +81,9 @@ jobs:
       - name: Sync Capacitor plugins
         run: npx cap sync android
 
+      - name: Add notification reply
+        run: python3 native/setup.py
+
       - name: Generate Android icons and splash assets
         run: npx capacitor-assets generate --android
 
