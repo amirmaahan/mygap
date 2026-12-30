@@ -18,8 +18,9 @@ jobs:
       - name: Extract app source from ZIP
         run: unzip -o gap-chat.zip -x '.github/*'
 
-      - name: Set Gap server address
+      - name: Check Gap server address
         run: |
+          cat www/config.js
           grep -F 'wss://mygap.parmis-afg.workers.dev/ws' www/config.js
           grep -Fx 'name = "mygap"' wrangler.toml
 
@@ -34,8 +35,8 @@ jobs:
       - name: Deploy Cloudflare Worker
         run: npx wrangler deploy
         env:
-          CLOUDFLARE_ACCOUNT_ID: \${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: \${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
 
   build-apk:
     runs-on: ubuntu-latest
@@ -62,6 +63,7 @@ jobs:
 
       - name: Verify app files
         run: |
+          cat www/config.js
           test -s package.json
           test -s capacitor.config.json
           test -s www/index.html
@@ -71,19 +73,19 @@ jobs:
       - name: Generate Android project
         run: npx cap add android
 
-      - name: Sync Capacitor and Push Notifications plugin
+      - name: Sync Capacitor plugins
         run: npx cap sync android
 
       - name: Generate Android icons and splash assets
         run: npx capacitor-assets generate --android
 
-      - name: Build release APK
+      - name: Build APK
         working-directory: android
-        run: ./gradlew assembleRelease
+        run: ./gradlew assembleDebug
 
-      - name: Upload unsigned APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: gap-android-apk-unsigned
-          path: android/app/build/outputs/apk/release/app-release-unsigned.apk
+          name: gap-android-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
