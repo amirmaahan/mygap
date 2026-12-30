@@ -15,6 +15,9 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
+      - name: Extract app source from ZIP
+        run: unzip -o gap-chat.zip -x '.github/*'
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
@@ -29,8 +32,12 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Verify app font
-        run: test -s www/Vazirmatn.woff2
+      - name: Verify app files
+        run: |
+          test -s package.json
+          test -s capacitor.config.json
+          test -s www/index.html
+          test -s www/Vazirmatn.woff2
 
       - name: Generate Android project
         run: npx cap add android
