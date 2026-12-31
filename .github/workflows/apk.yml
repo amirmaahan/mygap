@@ -1,4 +1,3 @@
-
 name: Build Android APK
 
 on:
@@ -20,6 +19,7 @@ jobs:
       - name: Extract project ZIP
         run: |
           unzip -o gap-chat.zip -d .
+          cp -a gapwork/. .
           test -f package.json
           test -f capacitor.config.json
 
@@ -45,6 +45,7 @@ jobs:
           if [ -f push.js ]; then
             cp push.js www/push.js
           fi
+          test -f www/push.js
 
       - name: Generate Android project
         run: npx cap add android
@@ -68,13 +69,13 @@ jobs:
             python3 native/setup.py
           fi
 
-      - name: Build release APK
+      - name: Build debug APK
         working-directory: android
-        run: ./gradlew assembleRelease
+        run: ./gradlew assembleDebug
 
-      - name: Upload unsigned APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: gap-android-apk-unsigned
-          path: android/app/build/outputs/apk/release/app-release-unsigned.apk
+          name: gap-android-apk-debug
+          path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
