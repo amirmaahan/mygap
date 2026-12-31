@@ -1,3 +1,4 @@
+
 name: Build Android APK
 
 on:
@@ -11,9 +12,16 @@ permissions:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
+
+      - name: Extract project ZIP
+        run: |
+          unzip -o gap-chat.zip -d .
+          test -f package.json
+          test -f capacitor.config.json
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -31,6 +39,12 @@ jobs:
 
       - name: Verify app font
         run: test -s www/Vazirmatn.woff2
+
+      - name: Prepare push notifications
+        run: |
+          if [ -f push.js ]; then
+            cp push.js www/push.js
+          fi
 
       - name: Generate Android project
         run: npx cap add android
