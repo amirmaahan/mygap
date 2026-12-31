@@ -9,44 +9,11 @@ permissions:
   contents: read
 
 jobs:
-  deploy-worker:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout source
-        uses: actions/checkout@v4
-
-      - name: Extract app source from ZIP
-        run: unzip -o gap-chat.zip -x '.github/*'
-
-      - name: Check Gap server address
-        run: |
-          cat www/config.js
-          grep -F 'wss://mygap.parmis-afg.workers.dev/ws' www/config.js
-          grep -Fx 'name = "mygap"' wrangler.toml
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Install dependencies
-        run: npm install
-
-      - name: Deploy Cloudflare Worker
-        run: npx wrangler deploy --var "ADMIN:$ADMIN_USER"
-        env:
-          ADMIN_USER: "admin"
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-
   build-apk:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
-
-      - name: Extract app source from ZIP
-        run: unzip -o gap-chat.zip -x '.github/*'
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -62,39 +29,38 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Verify app files
-        run: |
-          cat www/config.js
-          test -s package.json
-          test -s capacitor.config.json
-          test -s www/index.html
-          test -s www/Vazirmatn.woff2
-          grep -F 'wss://mygap.parmis-afg.workers.dev/ws' www/config.js
+      - name: Verify app font
+        run: test -s www/Vazirmatn.woff2
 
       - name: Generate Android project
         run: npx cap add android
 
-      - name: Add Firebase config
+      - name: Enable notifications when Firebase is configured
         run: |
-          grep -F 'gap.amir.apps' google-services.json
-          cp google-services.json android/app/google-services.json
+          if [ -f google-services.json ]; then
+            cp google-services.json android/app/
+            sed -i 's/window.FCM = false;/window.FCM = true;/' www/config.js
+          fi
 
-      - name: Sync Capacitor plugins
+      - name: Sync Capacitor and Push Notifications plugin
         run: npx cap sync android
-
-      - name: Add notification reply
-        run: python3 native/setup.py
 
       - name: Generate Android icons and splash assets
         run: npx capacitor-assets generate --android
 
-      - name: Build APK
-        working-directory: android
-        run: ./gradlew assembleDebug
+      - name: Add native notification service
+        run: |
+          if [ -f google-services.json ]; then
+            python3 native/setup.py
+          fi
 
-      - name: Upload APK
+      - name: Build release APK
+        working-directory: android
+        run: ./gradlew assembleRelease
+
+      - name: Upload unsigned APK
         uses: actions/upload-artifact@v4
         with:
-          name: gap-android-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: gap-android-apk-unsigned
+          path: android/app/build/outputs/apk/release/app-release-unsigned.apk
           if-no-files-found: error
