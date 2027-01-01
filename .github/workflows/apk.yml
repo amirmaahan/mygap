@@ -19,7 +19,6 @@ jobs:
       - name: Extract project ZIP
         run: |
           unzip -o gap-chat.zip -d .
-          cp -a gapwork/. .
           test -f package.json
           test -f capacitor.config.json
 
